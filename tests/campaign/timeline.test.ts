@@ -93,7 +93,8 @@ describe('timeline runner', () => {
     expect(kinds.slice(-4)).toEqual(['a', 'b', 'thorium', 'structureBuilt']);
     expect(sim.world.timelineCursor).toBe(6);
     expect(launches.map((l) => l.split(':').slice(2).join(':'))).toEqual(['scout:2', 'scout:4']);
-    expect(emitted.filter((e) => e.t === 'structureBuilt')).toHaveLength(base.preplaced.length + 1);
+    expect(emitted.filter((e) => e.t === 'structureBuilt')).toHaveLength(sim.world.structures.size);
+    expect(sim.world.structures.size).toBeGreaterThan(base.preplaced.length + 1);
   });
 
   it('is deterministic for the same seed over 10 s, for several missions', () => {
@@ -184,7 +185,7 @@ describe('timeline runner', () => {
     const sim = make(m);
     const ev = run(sim, 3);
     expect(ev.filter((e) => e.t === 'missionError').length).toBeGreaterThan(0);
-    expect(ev.filter((e) => e.t === 'structureBuilt')).toHaveLength(m.preplaced.length);
+    expect(ev.filter((e) => e.t === 'structureBuilt')).toHaveLength(sim.world.structures.size);
     expect(sim.world.timelineCursor).toBe(0);
   });
 });
@@ -258,8 +259,9 @@ describe('enemy bursts', () => {
     const sim = make(m);
     const first = run(sim, 1 / 60);
     const enemyPre = m.preplaced.filter((p) => p.owner === 1);
-    expect(first.filter((e) => e.t === 'structureBuilt' && e.owner === 1)).toHaveLength(enemyPre.length);
-    expect([...sim.world.structures.values()].filter((s) => s.owner === 1)).toHaveLength(enemyPre.length);
+    const enemyNow = [...sim.world.structures.values()].filter((s) => s.owner === 1);
+    expect(first.filter((e) => e.t === 'structureBuilt' && e.owner === 1)).toHaveLength(enemyNow.length);
+    expect(enemyNow.length).toBeGreaterThan(enemyPre.length);
     const quiet = run(sim, 29.9);
     expect(quiet.filter((e) => e.t === 'structureBuilt' || e.t === 'structureUpgraded' || (e.t === 'thorium' && e.owner === 1))).toEqual([]);
     expect(launches).toEqual([]);

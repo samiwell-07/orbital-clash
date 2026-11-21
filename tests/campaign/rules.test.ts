@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Difficulty, Mission, Objective, SimEvent } from '@/types';
+import type { Difficulty, Mission, Objective, SimEvent, WeaponKind } from '@/types';
+import { WEAPONS } from '@/types';
 import { createSim, hitBase, removeStructure } from '@/sim/core';
+import { pathExists } from '@/sim/core/reach';
 import { campaignResult, objectiveProgress, setReleaseHandler, startCampaign } from '@/sim/modes/campaign';
+import { territoryTiles } from '@/sim/modes/campaign/garrison';
 import { ALL_MISSIONS } from '@/data/areas';
 
 beforeEach(() => setReleaseHandler(() => undefined));
@@ -33,8 +36,37 @@ describe('startCampaign', () => {
     const { sim, w } = make();
     sim.step([]);
     sim.step([]);
-    expect([...w.structures.values()].filter((s) => s.scripted)).toHaveLength(base.preplaced.length + 0);
+    const scripted = [...w.structures.values()].filter((s) => s.scripted).length;
+    expect(scripted).toBeGreaterThan(base.preplaced.length);
+    sim.step([]);
+    expect([...w.structures.values()].filter((s) => s.scripted)).toHaveLength(scripted);
     expect(Object.values(w.players[1].stored).reduce((a, b) => a + (b ?? 0), 0)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('digs the enemy in with grouped weapons that never seal a route between bases', () => {
+    for (const mission of ALL_MISSIONS) {
+      for (const humans of [1, 4]) {
+        const sim = createSim(startCampaign({ mission, difficulty: 'expert', humanPlayers: humans, seed: 3 }));
+        sim.step([]);
+        sim.step([]);
+        const w = sim.world;
+        const pre = new Set(mission.preplaced.map((s) => `${s.tx},${s.ty}`));
+        const extra = [...w.structures.values()].filter((s) => s.owner === 1 && !pre.has(`${s.tx},${s.ty}`));
+        const at = new Set(extra.map((s) => `${s.tx},${s.ty}`));
+        expect(extra.length, mission.id).toBeGreaterThan(0);
+        expect(extra.length, mission.id).toBeLessThanOrEqual(Math.ceil(territoryTiles(w, 1).length * 0.4));
+        for (const s of extra) {
+          expect(WEAPONS.includes(s.kind as WeaponKind), mission.id).toBe(true);
+          const grouped = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at.has(`${s.tx + dx},${s.ty + dy}`));
+          expect(grouped, `${mission.id} lone tower at ${s.tx},${s.ty}`).toBe(true);
+        }
+        const enemy = w.players[1];
+        for (const h of w.players.filter((p) => p.controller === 'human')) {
+          const from = { tx: h.baseTx, ty: h.baseTy };
+          expect(pathExists(w, from, { tx: enemy.baseTx, ty: enemy.baseTy }), `${mission.id} sealed`).toBe(true);
+        }
+      }
+    }
   });
 });
 
@@ -69,7 +101,7 @@ describe('penalties and results', () => {
     expect(r.stars).toBe(3);
   });
 
-  it('loses when the human base falls, including in co-op with teammates alive', () => {
+  it('loses when shared human base health runs out, including in co-op', () => {
     for (const humans of [1, 3]) {
       const { sim, w, emit } = make('normal', humans);
       hitBase(w, 0, 1, emit, w.players[0].maxHits);

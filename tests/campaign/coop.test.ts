@@ -96,7 +96,7 @@ describe('campaign co-op bases', () => {
     sim.step([]);
     sim.step([]);
     expect(w.over).toBe(true);
-    expect(w.players[0].alive).toBe(true);
+    expect(HUMAN_SLOT_IDS.every((id) => !w.players[id].alive)).toBe(true);
     expect(w.winnerTeam).toBe(w.players[1].team);
     expect(campaignResult(w)).toMatchObject({ finished: true, won: false });
   });
@@ -104,8 +104,6 @@ describe('campaign co-op bases', () => {
   it('spreads scripted releases across the living human bases', () => {
     const w = createWorld(startCampaign({ mission: kreios2, difficulty: 'normal', humanPlayers: 4 }));
     applyMissionSetup(w, () => undefined);
-    // Without its garrison every release comes out of the base, through the handler.
-    w.units.length = 0;
     const aimed: PlayerId[] = [];
     setReleaseHandler((world, owner) => { aimed.push(world.players[owner].attack.targetPlayer); });
     try {
@@ -130,6 +128,24 @@ describe('campaign co-op bases', () => {
     const { w } = coop(1);
     expect(w.players.filter((p) => p.controller === 'human' && p.baseBuilt).map((p) => p.id)).toEqual([0]);
     expect(w.players[2].baseBuilt || w.players[3].baseBuilt).toBe(false);
+  });
+
+  it.each([1, 2, 4])('shares 100 HP across %s human bases without multiplying damage or penalties', (humans) => {
+    const { sim, w } = coop(humans);
+    const ids = HUMAN_SLOT_IDS.slice(0, humans);
+    const enemyHits = w.players[1].hits;
+    const emit = (e: SimEvent) => w.events.push(e);
+    expect(ids.map((id) => w.players[id].maxHits)).toEqual(ids.map(() => 100));
+    expect(hitBase(w, ids[ids.length - 1], 1, emit, 10)).toBe(90);
+    sim.step([]);
+    expect(ids.map((id) => w.players[id].maxHits - w.players[id].hits)).toEqual(ids.map(() => 90));
+    expect(w.players[1].hits).toBe(enemyHits);
+    expect(w.players.filter((p) => p.controller === 'none').every((p) => p.hits === 0)).toBe(true);
+    expect(campaignResult(w)?.penaltySec).toBe(50);
+    expect(hitBase(w, 0, 1, emit, 5)).toBe(85);
+    sim.step([]);
+    expect(ids.map((id) => w.players[id].hits)).toEqual(ids.map(() => 15));
+    expect(campaignResult(w)?.penaltySec).toBe(75);
   });
 
   it.each([...ALL_MISSIONS, ...EXPANSION_MISSIONS].map((m) => [m.id, m] as const))('%s sets up for 4 humans with every base reachable', (_id, m) => {

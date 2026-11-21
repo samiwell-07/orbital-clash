@@ -27,8 +27,7 @@ export interface Structure {
   scripted: boolean;
 }
 
-/** 'guarding': idle campaign garrison troop standing in its territory until a scripted release sends it. */
-export type UnitState = 'marching' | 'attacking' | 'guarding' | 'dead';
+export type UnitState = 'marching' | 'attacking' | 'dead';
 
 export interface Unit {
   id: EntityId;

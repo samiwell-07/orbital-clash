@@ -18,7 +18,8 @@ npm test
 - **Offense**: Basic Ops spawn towers (Scout, Tank, Drone, Torpedo; hold A / Cross to switch output), Special Ops / Hammer towers (Hammer, Switch, Thief, Carrier). Units teleport to your base (cap 1000) and are released with the right stick as long single-file trains that follow the enemy's maze.
 - **Economy**: meteoroids drop Thorium rocks; grab one with your ship (it rides in front of the nose) and drop it inside a Harvester's magnet. The Harvester drains it: bigger rocks take longer but pay more. Upgrading a Harvester widens its magnet.
 - **Campaign**: Choose Original or Expansion, 1–4 players and a difficulty when entering Campaign, then Continue to the area map. These choices apply throughout the run; mission briefings no longer ask for difficulty. Kreios, Hathor, Aether and Helios cover Areas 1–28. The independent Bionic Swarm campaign starts on Gaia (29–35); clearing Gaia unlocks Kronos (36–42). Each comet has a Resurgence mission after its seven numbered areas. Both campaigns support four difficulties, with enemies scripted by mission timelines.
-- **Battle**: 1–4 players, teams, Max Hits 1–100, per-player strength, timed mode (8x spawn at zero), Thorium rate 50–200 %, 16 maps, adaptive AI opponents.
+- **Base health**: player bases default to 100 HP. Allies share health: damage to one base lowers every allied base's health, and all fall at zero. Campaign enemies keep their mission-specific HP.
+- **Battle**: 1–4 players, teams, Max Hits 1–100 (default 100), per-player strength (allied bases share the weakest member's HP limit), timed mode (8x spawn at zero), Thorium rate 50–200 %, 16 maps, adaptive AI opponents.
 - Save data, local leaderboards with flags, 12 trophies, 16:9 and 4:3 layouts.
 
 ## Controls (original Comet Crash layout; Xbox and PlayStation pads, keyboard fallback)

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '@/sim/core/worldFactory';
-import { isOvertime, overtimeMult } from '@/sim/core/victory';
+import { hitBase, isOvertime, overtimeMult, victorySystem } from '@/sim/core/victory';
 import { findMap } from '@/sim/core/defaultMap';
-import type { World } from '@/types';
+import type { SimEvent, World } from '@/types';
 import {
   BattleSetupError, battleBonusSystem, battleClock, battleInitSystem, scaleHits, scaleThorium, startBattle,
   validateBattleSetup, type BattleSetup,
@@ -74,6 +74,57 @@ describe('setup validation', () => {
 });
 
 describe('strength scaling', () => {
+  it('shares the weakest allied HP limit and eliminates the entire team at zero', () => {
+    const { w } = battleWorld({
+      maxHits: 100,
+      players: [
+        { id: 0, team: 0, controller: 'human', strength: 1 },
+        { id: 1, team: 0, controller: 'human', strength: 0.5 },
+        { id: 2, team: 1, controller: 'adaptive', strength: 1 },
+      ],
+    });
+    const emit = (e: SimEvent) => w.events.push(e);
+    expect(w.players.slice(0, 3).map((p) => p.maxHits)).toEqual([50, 50, 100]);
+    expect(w.players.slice(0, 2).map((p) => p.thorium)).toEqual([1000, 500]);
+    expect(hitBase(w, 1, 2, emit, 10)).toBe(40);
+    expect(w.players.slice(0, 3).map((p) => p.hits)).toEqual([10, 10, 0]);
+    expect(w.events.filter((e) => e.t === 'baseHit')).toHaveLength(1);
+    hitBase(w, 0, 2, emit, 40);
+    victorySystem(w, 0, emit);
+    expect(w.players.slice(0, 3).map((p) => p.alive)).toEqual([false, false, true]);
+    expect(w.winnerTeam).toBe(1);
+    expect(w.events.filter((e) => e.t === 'baseDestroyed')).toEqual([
+      { t: 'baseDestroyed', target: 0, attacker: 2 },
+      { t: 'baseDestroyed', target: 1, attacker: 2 },
+    ]);
+  });
+
+  it('shares damage with an ally that has not built its base yet', () => {
+    const w = createWorld(startBattle({
+      ...duel,
+      freeBase: true,
+      players: [
+        { id: 0, team: 0, controller: 'human' },
+        { id: 1, team: 0, controller: 'human' },
+        { id: 2, team: 1, controller: 'adaptive' },
+      ],
+    }));
+    battleInitSystem(w, 0, () => {});
+    w.players[0].baseBuilt = true;
+    w.players[2].baseBuilt = true;
+    const emit = (e: SimEvent) => w.events.push(e);
+    expect(hitBase(w, 0, 2, emit, 10)).toBe(90);
+    expect(w.players[1].hits).toBe(10);
+    hitBase(w, 0, 2, emit, 90);
+    victorySystem(w, 0, emit);
+    expect(w.players[1].alive).toBe(false);
+    expect(w.over).toBe(true);
+    expect(w.winnerTeam).toBe(1);
+    expect(w.events.filter((e) => e.t === 'baseDestroyed')).toEqual([
+      { t: 'baseDestroyed', target: 0, attacker: 2 },
+    ]);
+  });
+
   it('50 % of 100 hits / 1000 thorium is 50 / 500', () => {
     expect(scaleHits(100, 0.5)).toBe(50);
     expect(scaleThorium(1000, 0.5)).toBe(500);

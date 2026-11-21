@@ -82,7 +82,7 @@ function applyPenalties(w: World): void {
   const humans = humanIds(w);
   if (humans.length === 0) return;
   const st = campaignState(w);
-  const hits = Math.ceil(w.players[humans[0]].hits - 1e-9);
+  const hits = humans.reduce<number>((a, id) => a + Math.ceil(w.players[id].hits - 1e-9), 0);
   const delta = hits - st.lastHits;
   if (delta > 0) w.players[humans[0]].stats.penaltySec += delta * DIFFICULTY_MULT[w.settings.difficulty].penaltyPerHit;
   st.lastHits = Math.max(st.lastHits, hits);

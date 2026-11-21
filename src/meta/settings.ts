@@ -1,5 +1,4 @@
 import type { Difficulty, Profile } from '../types';
-import { DEFAULT_HITS } from '../config/constants';
 
 export type VideoLayout = '16:9' | '4:3';
 export type ControlsDisplay = 'gamepad' | 'keyboard';
@@ -27,7 +26,7 @@ export interface Settings {
 }
 
 export const DEFAULT_BATTLE_SETUP: BattleSetup = {
-  mapId: '', players: 2, maxHits: DEFAULT_HITS, thoriumRate: 1, timeLimitSec: 0, profile: 'base',
+  mapId: '', players: 2, maxHits: 10, thoriumRate: 1, timeLimitSec: 0, profile: 'base',
 };
 
 export const DEFAULT_SETTINGS: Settings = {

@@ -16,7 +16,7 @@ export const MAX_COOP_PLAYERS = 4;
 /** Manual: 1 to 100 hits before a base falls. */
 export const MIN_HITS = 1;
 export const MAX_HITS = 100;
-export const DEFAULT_HITS = 100;
+export const DEFAULT_HITS = 10;
 
 /** Timed battle: when the clock reaches 0 spawning runs at 8x. */
 export const OVERTIME_SPAWN_MULT = 8;

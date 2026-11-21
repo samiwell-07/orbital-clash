@@ -21,7 +21,7 @@ export interface BattlePlayerSetup {
 export interface BattleSetup {
   players: readonly BattlePlayerSetup[];
   mapId: string;
-  /** 1..100, default 100; allied bases use the weakest member's scaled limit. */
+  /** 1..100, default 10. */
   maxHits?: number;
   /** Seconds; 0 = untimed. At 0 left all spawning runs at 8x. */
   timeLimitSec?: number;

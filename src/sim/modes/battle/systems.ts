@@ -1,6 +1,6 @@
 import type { Emit, PlayerId, System, World } from '@/types';
 import { STAGE_ORDER, registerSystem } from '@/sim/core/pipeline';
-import { isOvertime, overtimeMult, shareTeamMaxHits } from '@/sim/core/victory';
+import { isOvertime, overtimeMult } from '@/sim/core/victory';
 import { allTech } from '@/data/research';
 import { BATTLE_CONFIG, scaleHits, scaleThorium } from './config';
 
@@ -61,7 +61,6 @@ export const battleInitSystem: System = (w) => {
     p.thorium = scaleThorium(BATTLE_CONFIG.fullStartThorium, s);
     p.tech = { ...allTech(), ...p.tech };
   }
-  shareTeamMaxHits(w.players);
 };
 
 /** Pays the base-kill bonus once per destroyed base. Runs right after the victory system. */

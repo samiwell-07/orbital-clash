@@ -4,7 +4,6 @@ import { DEFAULT_HITS, DIFFICULTY_MULT, MAX_HITS, MAX_PLAYERS, MIN_HITS, SHIP_HP
 import { createGrid } from './grid';
 import { resolveMap } from './defaultMap';
 import { seedRng } from './rng';
-import { shareTeamMaxHits } from './victory';
 
 /** Battle start thorium at strength 0.5 / normal difficulty. */
 export const BASE_START_THORIUM = 500;
@@ -89,8 +88,6 @@ export function createWorld(opts: NewGameOptions): World {
     p.ship.cursorTx = Math.floor(sx);
     p.ship.cursorTy = Math.floor(sy);
   }
-
-  shareTeamMaxHits(players);
 
   for (const slot of slots) {
     if (slot.controller === 'none') continue;
